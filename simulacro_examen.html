@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulacro de Examen – Introducción a la Administración</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1916;
+    --surface2: #242220;
+    --border: #35332e;
+    --gold: #c9a84c;
+    --gold-light: #e2c06a;
+    --cream: #f0ead8;
+    --muted: #8a8275;
+    --green: #5a8a5a;
+    --red: #8a3a3a;
+    --green-bg: #1a2e1a;
+    --red-bg: #2e1a1a;
+    --ch4: #c97a4c;
+    --ch5: #4c8ac9;
+    --ch6: #8a5ac9;
+    --ch7: #4caa6e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Source Serif 4', Georgia, serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1a1710 0%, #0f0e0c 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%);
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+    position: relative;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    font-style: italic;
+    position: relative;
+  }
+
+  .progress-bar-outer {
+    width: min(700px, 90%);
+    margin: 1.5rem auto 0;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    position: relative;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ch4), var(--ch5), var(--ch6), var(--ch7));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+
+  .chapters-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .ch-pill {
+    padding: 0.35rem 1rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Source Serif 4', serif;
+    letter-spacing: 0.03em;
+  }
+  .ch-pill[data-ch="4"] { color: var(--ch4); border-color: var(--ch4); }
+  .ch-pill[data-ch="5"] { color: var(--ch5); border-color: var(--ch5); }
+  .ch-pill[data-ch="6"] { color: var(--ch6); border-color: var(--ch6); }
+  .ch-pill[data-ch="7"] { color: var(--ch7); border-color: var(--ch7); }
+  .ch-pill.active[data-ch="4"] { background: var(--ch4); color: #000; }
+  .ch-pill.active[data-ch="5"] { background: var(--ch5); color: #000; }
+  .ch-pill.active[data-ch="6"] { background: var(--ch6); color: #fff; }
+  .ch-pill.active[data-ch="7"] { background: var(--ch7); color: #000; }
+
+  main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  .chapter-block {
+    margin-bottom: 3.5rem;
+  }
+
+  .chapter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.75rem;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid;
+    background: var(--surface);
+    border-radius: 0 8px 8px 0;
+  }
+  .chapter-title[data-ch="4"] { border-color: var(--ch4); color: var(--ch4); }
+  .chapter-title[data-ch="5"] { border-color: var(--ch5); color: var(--ch5); }
+  .chapter-title[data-ch="6"] { border-color: var(--ch6); color: var(--ch6); }
+  .chapter-title[data-ch="7"] { border-color: var(--ch7); color: var(--ch7); }
+
+  .chapter-title span {
+    display: block;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-bottom: 0.2rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.3s;
+  }
+
+  .question-card.answered-correct { border-color: var(--green); background: #151e15; }
+  .question-card.answered-wrong { border-color: var(--red); background: #1e1515; }
+
+  .question-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .q-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    min-width: 1.8rem;
+    padding-top: 0.05rem;
+    flex-shrink: 0;
+  }
+
+  .q-text {
+    font-size: 0.97rem;
+    color: var(--cream);
+    font-weight: 400;
+    line-height: 1.55;
+  }
+
+  .options {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-left: 2.5rem;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--cream);
+    padding: 0.65rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.9rem;
+    transition: all 0.18s;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: #2a2820;
+    color: var(--gold-light);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-letter {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--muted);
+    flex-shrink: 0;
+    min-width: 1.1rem;
+  }
+
+  .option-btn.correct {
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: #a8d4a8;
+  }
+  .option-btn.correct .option-letter { color: #6dbf6d; }
+
+  .option-btn.wrong {
+    background: var(--red-bg);
+    border-color: var(--red);
+    color: #d4a8a8;
+  }
+  .option-btn.wrong .option-letter { color: #d46b6b; }
+
+  .option-btn.reveal-correct {
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: #9dcc9d;
+    opacity: 0.7;
+  }
+
+  .feedback {
+    margin-top: 0.75rem;
+    margin-left: 2.5rem;
+    font-size: 0.84rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 6px;
+    line-height: 1.5;
+    font-style: italic;
+  }
+  .feedback.correct-fb { background: var(--green-bg); color: #9ecf9e; border-left: 3px solid var(--green); }
+  .feedback.wrong-fb { background: var(--red-bg); color: #cf9e9e; border-left: 3px solid var(--red); }
+
+  .score-panel {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 0.9rem 1.25rem;
+    font-family: 'Source Serif 4', serif;
+    text-align: center;
+    min-width: 130px;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    z-index: 100;
+  }
+
+  .score-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+  .score-value { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--gold); font-weight: 700; }
+  .score-detail { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+
+  .reset-btn {
+    display: block;
+    margin: 2.5rem auto 0;
+    padding: 0.75rem 2.5rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { background: var(--gold); color: #000; }
+
+  @media (max-width: 600px) {
+    .score-panel { bottom: 0.75rem; right: 0.75rem; }
+    .options { margin-left: 1rem; }
+    .feedback { margin-left: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Simulacro de Examen</h1>
+  <p>Introducción a la Administración – Capítulos 4, 5, 6 y 7</p>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="progressBar"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 / 40 respondidas</div>
+</header>
+
+<nav class="chapters-nav">
+  <button class="ch-pill active" data-ch="4" onclick="scrollTo('ch4')">Cap. 4 – Cultura e Innovación</button>
+  <button class="ch-pill active" data-ch="5" onclick="scrollTo('ch5')">Cap. 5 – Estructura Empresarial</button>
+  <button class="ch-pill active" data-ch="6" onclick="scrollTo('ch6')">Cap. 6 – Mercadotecnia</button>
+  <button class="ch-pill active" data-ch="7" onclick="scrollTo('ch7')">Cap. 7 – Operaciones</button>
+</nav>
+
+<main id="mainContent"></main>
+
+<div class="score-panel">
+  <div class="score-label">Puntaje</div>
+  <div class="score-value" id="scoreValue">0/0</div>
+  <div class="score-detail" id="scoreDetail">Comenzá a responder</div>
+</div>
+
+<script>
+const questions = [
+  // ── CAPÍTULO 4 ──────────────────────────────────────────────────────────────
+  {
+    ch: 4,
+    q: "Según Schein, la cultura organizacional es un patrón de asuntos básicos compartidos que un grupo aprendió para resolver sus problemas de:",
+    opts: [
+      "Producción interna y control financiero",
+      "Adaptación externa e integración interna",
+      "Fijación de precios y distribución de recursos",
+      "Selección de personal y capacitación"
+    ],
+    ans: 1,
+    fb: "Schein define cultura como el patrón compartido que resuelve problemas de adaptación externa (entorno) e integración interna (cohesión del grupo)."
+  },
+  {
+    ch: 4,
+    q: "Los aspectos informales u ocultos de la cultura organizacional incluyen:",
+    opts: [
+      "Estructura organizacional, objetivos y tecnología utilizada",
+      "Políticas de personal, métodos y procedimientos",
+      "Percepciones, sentimientos, valores y normas grupales",
+      "Títulos y descripción de cargos, medidas de productividad"
+    ],
+    ans: 2,
+    fb: "Los aspectos informales (no visibles) comprenden lo subjetivo: percepciones, actitudes, valores, normas grupales y relaciones afectivas. Los demás son aspectos formales y visibles."
+  },
+  {
+    ch: 4,
+    q: "¿Cuál de los siguientes pertenece a los aspectos FORMALES (visibles) de la cultura organizacional?",
+    opts: [
+      "Patrones de influencia y poder",
+      "Normas grupales y relaciones afectivas",
+      "Sentimientos y expectativas del personal",
+      "Medidas de productividad física y financiera"
+    ],
+    ans: 3,
+    fb: "Las medidas de productividad física y financiera son formales y visibles. Los otros tres ejemplos corresponden a la dimensión informal y oculta de la cultura."
+  },
+  {
+    ch: 4,
+    q: "En el contexto del material, la innovación en una empresa puede surgir:",
+    opts: [
+      "Solo mediante la creación de empresas nuevas desde cero",
+      "Exclusivamente a través de la contratación de consultoras externas",
+      "También al interior de organizaciones existentes, mediante nuevos productos o procesos",
+      "Solo cuando la empresa cotiza en Bolsa"
+    ],
+    ans: 2,
+    fb: "El espíritu innovador no se limita a empresas nuevas; también se manifiesta dentro de organizaciones ya existentes cuando se generan nuevos productos, procesos o innovaciones internas."
+  },
+  {
+    ch: 4,
+    q: "La transformación digital de las organizaciones implica principalmente:",
+    opts: [
+      "Reemplazar a todos los empleados por robots",
+      "Adoptar tecnología e internet para transformar procesos, modelos de negocio y cultura organizacional",
+      "Eliminar los departamentos de producción y finanzas",
+      "Trasladar la sede de la empresa a un país con menor regulación"
+    ],
+    ans: 1,
+    fb: "La transformación digital supone incorporar tecnología digital en todos los niveles de la organización, cambiando procesos, modelos de negocio y la cultura misma."
+  },
+  {
+    ch: 4,
+    q: "Una cultura organizacional 'fuerte' se caracteriza por:",
+    opts: [
+      "Tener muchas normas escritas y manuales de procedimiento",
+      "Presentar valores y creencias ampliamente compartidos e internalizados por los miembros",
+      "Estar dirigida exclusivamente por consultores externos",
+      "Cambiar frecuentemente sus objetivos estratégicos"
+    ],
+    ans: 1,
+    fb: "Una cultura fuerte es aquella cuyos valores y creencias son ampliamente compartidos e internalizados por los integrantes, orientando consistentemente el comportamiento organizacional."
+  },
+  {
+    ch: 4,
+    q: "El concepto de 'organizaciones exponenciales' se vincula en el capítulo con:",
+    opts: [
+      "Empresas que solo contratan personal con títulos universitarios",
+      "Nuevas formas organizacionales impulsadas por la transformación digital y la tecnología",
+      "Empresas familiares de tamaño mediano",
+      "Organizaciones sin fines de lucro del sector público"
+    ],
+    ans: 1,
+    fb: "Las organizaciones exponenciales son un fenómeno asociado a la transformación digital y la agilidad; aprovechan la tecnología para crecer de manera no lineal."
+  },
+  {
+    ch: 4,
+    q: "La cultura organizacional representa, en términos informales:",
+    opts: [
+      "El manual de procedimientos aprobado por el directorio",
+      "Las normas no escritas que orientan el comportamiento diario de los miembros",
+      "El organigrama oficial de la empresa",
+      "El presupuesto anual de la organización"
+    ],
+    ans: 1,
+    fb: "La cultura son las normas informales no escritas que dirigen el comportamiento cotidiano hacia los objetivos organizacionales, no los documentos formales."
+  },
+  {
+    ch: 4,
+    q: "Según el material, ¿cuál de los siguientes enunciados sobre la cultura organizacional es CORRECTO?",
+    opts: [
+      "Todas las organizaciones comparten la misma cultura por pertenecer al mismo sector",
+      "La cultura es solo una moda pasajera sin impacto real en los resultados",
+      "Cada organización tiene su propia cultura, que le otorga una identidad única",
+      "La cultura solo importa en las empresas multinacionales"
+    ],
+    ans: 2,
+    fb: "El material señala claramente que cada organización cultiva su propia cultura, que le es propia y la hace única, diferenciándola de otras."
+  },
+  {
+    ch: 4,
+    q: "La 'agilidad' como característica de las organizaciones del siglo XXI implica:",
+    opts: [
+      "Reducir al máximo el número de empleados",
+      "Capacidad de adaptarse rápidamente a los cambios del entorno",
+      "Centrarse exclusivamente en la producción a gran escala",
+      "Eliminar todos los procesos de planificación"
+    ],
+    ans: 1,
+    fb: "La agilidad organizacional refiere a la capacidad de responder y adaptarse con rapidez a los cambios del entorno, clave en contextos de alta incertidumbre y transformación digital."
+  },
+
+  // ── CAPÍTULO 5 ──────────────────────────────────────────────────────────────
+  {
+    ch: 5,
+    q: "Las empresas se definen como organizaciones que persiguen:",
+    opts: [
+      "El bienestar social sin ningún tipo de lucro",
+      "La obtención de una ganancia mediante la transformación de recursos en bienes y servicios que agregan valor",
+      "La administración de los bienes del Estado",
+      "La satisfacción exclusiva de necesidades espirituales"
+    ],
+    ans: 1,
+    fb: "La definición del material es precisa: las empresas buscan obtener ganancias transformando recursos en bienes y servicios que agregan valor a los clientes."
+  },
+  {
+    ch: 5,
+    q: "¿Cuál de las siguientes es una 'trampa' típica de las empresas familiares?",
+    opts: [
+      "Contratar exclusivamente personal externo sin relación familiar",
+      "Confundir la propiedad de la empresa con la capacidad para dirigirla",
+      "Aplicar rigurosamente las leyes del mercado para las retribuciones",
+      "Planificar con demasiada antelación la sucesión"
+    ],
+    ans: 1,
+    fb: "Una de las tres trampas clásicas de la empresa familiar es designar a miembros de la familia en cargos gerenciales sin considerar su capacidad real para desempeñarlos."
+  },
+  {
+    ch: 5,
+    q: "Henry Mintzberg define la estructura de una organización como:",
+    opts: [
+      "El conjunto de activos físicos registrados en el balance",
+      "La suma total de las formas en que el trabajo es dividido y luego coordinado entre tareas",
+      "El organigrama aprobado por la asamblea de accionistas",
+      "La cantidad de niveles jerárquicos que posee la empresa"
+    ],
+    ans: 1,
+    fb: "Mintzberg define la estructura como la suma de la división del trabajo más la coordinación entre esas tareas, no meramente como un gráfico o un conteo de jerarquías."
+  },
+  {
+    ch: 5,
+    q: "La 'orientación de subunidad' es una consecuencia de:",
+    opts: [
+      "Una excesiva coordinación entre departamentos",
+      "La división horizontal del trabajo, que lleva a cada área a priorizar sus propios objetivos",
+      "La centralización absoluta de decisiones en la gerencia general",
+      "La fusión de todas las áreas funcionales en una sola"
+    ],
+    ans: 1,
+    fb: "La división horizontal genera especialización, pero también que cada área observe la realidad solo desde su perspectiva, dificultando la visión global. Eso es la orientación de subunidad."
+  },
+  {
+    ch: 5,
+    q: "Una 'fuerza de tarea' como mecanismo de coordinación se distingue por ser:",
+    opts: [
+      "Un departamento permanente con presupuesto propio",
+      "Un comité temporal creado para atender un problema específico y que se disuelve al resolverlo",
+      "La autoridad máxima de la empresa por encima de la gerencia general",
+      "Una subunidad geográfica de la empresa"
+    ],
+    ans: 1,
+    fb: "Las fuerzas de tarea son comités temporales de carácter transfuncional; una vez resuelto el problema, se disuelven. Se diferencian de los equipos, que son permanentes."
+  },
+  {
+    ch: 5,
+    q: "Según Fayol, la empresa cumple seis funciones. ¿Cuál de estas se ubica en una jerarquía SUPERIOR a las demás y consiste en coordinarlas?",
+    opts: [
+      "Funciones técnicas",
+      "Funciones comerciales",
+      "Funciones financieras",
+      "Funciones administrativas"
+    ],
+    ans: 3,
+    fb: "Fayol identifica las funciones administrativas como las ejercidas por la dirección, encargadas de coordinar y sincronizar todas las demás funciones de la empresa."
+  },
+  {
+    ch: 5,
+    q: "¿Cuál de las siguientes caracteriza a las PYMES según el material?",
+    opts: [
+      "Alta formalización de relaciones y descentralización de decisiones",
+      "Escasa formación en administración del propietario y gran centralización de decisiones",
+      "Uso intensivo de herramientas de planificación estratégica",
+      "Cultura organizacional independiente de los valores del fundador"
+    ],
+    ans: 1,
+    fb: "Las PYMES se caracterizan por la escasa formación en administración del propietario, centralización de decisiones en él y una cultura muy influenciada por sus valores personales."
+  },
+  {
+    ch: 5,
+    q: "El agrupamiento departamental DIVISIONAL organiza la empresa en función de:",
+    opts: [
+      "Las funciones comunes que se realizan en toda la empresa",
+      "Los conocimientos y habilidades especializadas del personal",
+      "Los bienes y servicios que produce cada división",
+      "Los turnos de trabajo existentes en la planta"
+    ],
+    ans: 2,
+    fb: "El agrupamiento divisional agrupa todas las actividades vinculadas a un producto o línea de productos en una misma división, diferenciándose del funcional que agrupa por actividad."
+  },
+  {
+    ch: 5,
+    q: "El organigrama es definido en el material como:",
+    opts: [
+      "El contrato legal que regula la empresa",
+      "Un modelo gráfico que representa la estructura formal de la organización",
+      "El presupuesto anual aprobado por la gerencia",
+      "El manual de funciones detallado de cada cargo"
+    ],
+    ans: 1,
+    fb: "El organigrama es un modelo (representación simplificada) gráfico de la estructura formal, donde recuadros representan subunidades y líneas indican relaciones jerárquicas."
+  },
+  {
+    ch: 5,
+    q: "La principal ventaja de la división del trabajo es:",
+    opts: [
+      "Reducir la necesidad de coordinación entre áreas",
+      "Facilitar la comprensión global del funcionamiento de la empresa por todos los empleados",
+      "Aumentar la productividad a través de una mayor especialización",
+      "Eliminar las relaciones jerárquicas dentro de la organización"
+    ],
+    ans: 2,
+    fb: "La especialización que resulta de la división del trabajo incrementa la productividad, ya que los empleados acumulan experiencia y destreza en tareas específicas y acotadas."
+  },
+
+  // ── CAPÍTULO 6 ──────────────────────────────────────────────────────────────
+  {
+    ch: 6,
+    q: "El 'enfoque de oferta' en marketing se presenta cuando:",
+    opts: [
+      "La empresa estudia las necesidades del consumidor antes de producir",
+      "La empresa crea productos desde la perspectiva del vendedor sin considerar las necesidades del cliente",
+      "La empresa segmenta el mercado en grupos homogéneos",
+      "La empresa aplica el concepto de mezcla comercial a cada segmento"
+    ],
+    ans: 1,
+    fb: "El enfoque de oferta implica producir sin estudiar al cliente; la empresa parte del producto que quiere fabricar, no de las necesidades del consumidor. Corresponde a la etapa de orientación a la producción."
+  },
+  {
+    ch: 6,
+    q: "La segmentación de mercado consiste en:",
+    opts: [
+      "Producir un único producto estándar para todo el mercado",
+      "Diferenciar el mercado total en subconjuntos homogéneos según hábitos, necesidades y gustos",
+      "Fijar el precio de los productos según los costos de producción",
+      "Distribuir los productos a través de un único canal de distribución"
+    ],
+    ans: 1,
+    fb: "Segmentar es dividir el mercado total en grupos (segmentos) cuyos integrantes comparten características similares, permitiendo adaptar la estrategia de marketing a cada uno."
+  },
+  {
+    ch: 6,
+    q: "Las 'Cuatro P' de la mezcla de mercadotecnia son:",
+    opts: [
+      "Producto, Precio, Plaza y Promoción",
+      "Planificación, Producción, Personal y Publicidad",
+      "Precio, Publicidad, Posicionamiento y Proveedores",
+      "Producto, Proceso, Personas y Plaza"
+    ],
+    ans: 0,
+    fb: "La mezcla comercial o Marketing Mix clásico está formada por Producto, Precio, Plaza (distribución) y Promoción (comunicación). Son las cuatro variables que gestiona el área."
+  },
+  {
+    ch: 6,
+    q: "La definición GERENCIAL de mercadotecnia de la American Marketing Association la describe como el proceso de planear y ejecutar la concepción, el precio, la promoción y la distribución de ideas, bienes y servicios para:",
+    opts: [
+      "Maximizar las utilidades de los accionistas en el corto plazo",
+      "Crear intercambios que satisfagan los objetivos de individuos y organizaciones",
+      "Reducir los costos de producción al mínimo posible",
+      "Establecer monopolios en los mercados objetivo"
+    ],
+    ans: 1,
+    fb: "La AMA define la administración de marketing como el proceso que busca crear intercambios que satisfagan tanto los objetivos de los individuos (clientes) como los de las organizaciones."
+  },
+  {
+    ch: 6,
+    q: "El 'mercado objetivo' o target market es:",
+    opts: [
+      "La totalidad de personas que viven en el país donde opera la empresa",
+      "El grupo de consumidores elegido por la empresa como el más rentable para atender",
+      "Los proveedores de materias primas de la empresa",
+      "El conjunto de empresas competidoras en el sector"
+    ],
+    ans: 1,
+    fb: "Luego de segmentar, la empresa selecciona el segmento al que dirigirá sus esfuerzos: ese es el mercado objetivo (target). Es el grupo al que se diseña la mezcla de marketing."
+  },
+  {
+    ch: 6,
+    q: "La organización del área de mercadotecnia 'por línea de productos' es especialmente recomendable cuando:",
+    opts: [
+      "La empresa es pequeña y tiene pocos clientes",
+      "La empresa tiene una amplia diversificación de productos que requieren atención diferenciada",
+      "Se quiere reducir al máximo los costos estructurales",
+      "El mercado objetivo está concentrado en una sola zona geográfica"
+    ],
+    ans: 1,
+    fb: "La organización por línea de productos es útil cuando la empresa comercializa una amplia gama de productos, ya que permite profundizar en cada línea y gestionarla de manera diferenciada."
+  },
+  {
+    ch: 6,
+    q: "Según el material, el principal conflicto entre el área de mercadotecnia y el área de finanzas surge porque:",
+    opts: [
+      "Finanzas quiere lanzar más productos y marketing quiere reducir costos",
+      "Marketing busca resultados a largo plazo mientras finanzas exige resultados inmediatos y cuantificables",
+      "Ambas áreas compiten por el mismo presupuesto de personal",
+      "Marketing desea internacionalizar la empresa y finanzas prefiere el mercado local"
+    ],
+    ans: 1,
+    fb: "El conflicto clásico es que finanzas tiene una visión conservadora y exige cuantificación inmediata, mientras que marketing necesita inversiones a largo plazo para construir mercado."
+  },
+  {
+    ch: 6,
+    q: "La 'Investigación de Mercados' como subárea de mercadotecnia se define como:",
+    opts: [
+      "La actividad de negociación de precios con los proveedores",
+      "El diseño, obtención, análisis y presentación sistemática de datos pertinentes para una situación de marketing específica",
+      "El proceso de contratación del personal de ventas",
+      "La confección de los estados contables del departamento"
+    ],
+    ans: 1,
+    fb: "La investigación de mercados es la subárea dedicada a recolectar y analizar datos relevantes para decisiones de marketing: sondeos, pronósticos de ventas, evaluación de publicidad, etc."
+  },
+  {
+    ch: 6,
+    q: "El 'intercambio' en mercadotecnia requiere como condición:",
+    opts: [
+      "Que una sola parte posea algo de valor",
+      "Que existan al menos dos partes, cada una con algo de valor para la otra, y libertad para decidir",
+      "Que el gobierno autorice cada operación comercial",
+      "Que los productos sean siempre bienes físicos tangibles"
+    ],
+    ans: 1,
+    fb: "Para que haya intercambio deben existir dos partes, cada una con algo de valor para la otra, capacidad de comunicación y entrega, y libertad para decidir sobre el ofrecimiento."
+  },
+  {
+    ch: 6,
+    q: "La primera etapa del proceso de dirección de mercadotecnia consiste en:",
+    opts: [
+      "Lanzar el producto al mercado sin análisis previo",
+      "Trazar el plan de marketing con la mezcla de las 4 P",
+      "Analizar el entorno macro y micro organizacional, incluyendo segmentos actuales y competidores",
+      "Contratar una agencia de publicidad para la campaña"
+    ],
+    ans: 2,
+    fb: "La primera etapa es el análisis del entorno (macro y micro), que incluye estudiar el mercado, clientes reales y potenciales, competidores, y los objetivos de la gerencia general."
+  },
+
+  // ── CAPÍTULO 7 ──────────────────────────────────────────────────────────────
+  {
+    ch: 7,
+    q: "La administración de operaciones se define como el área funcional que:",
+    opts: [
+      "Se ocupa exclusivamente de la contratación y despido de personal",
+      "Diseña y administra el sistema de aprovisionamiento y transformación de insumos en productos que crean valor",
+      "Gestiona las inversiones financieras de la empresa en los mercados de capitales",
+      "Supervisa las campañas de publicidad y relaciones públicas"
+    ],
+    ans: 1,
+    fb: "La administración de operaciones diseña y gestiona el sistema productivo: desde el aprovisionamiento de insumos hasta la transformación en productos (bienes o servicios) con valor para el cliente."
+  },
+  {
+    ch: 7,
+    q: "Una diferencia clave entre bienes y servicios es que los servicios:",
+    opts: [
+      "Pueden almacenarse fácilmente para períodos de alta demanda",
+      "Se producen con variabilidad casi nula",
+      "Son intangibles y requieren algún tipo de interacción del cliente",
+      "No generan ningún costo de producción"
+    ],
+    ans: 2,
+    fb: "Los servicios son intangibles (no se pueden ver ni tocar), requieren interacción del cliente, presentan alta variabilidad y no pueden almacenarse, a diferencia de los bienes físicos."
+  },
+  {
+    ch: 7,
+    q: "El sistema Justo a Tiempo (JIT) se basa en la premisa de que:",
+    opts: [
+      "Se deben acumular grandes inventarios para asegurar la continuidad de la producción",
+      "No se produce nada hasta el momento en que es preciso; es la demanda la que origina la producción",
+      "Los proveedores deben entregar materia prima una vez por mes",
+      "La producción debe maximizarse independientemente de la demanda del mercado"
+    ],
+    ans: 1,
+    fb: "El JIT implica producir solo cuando hay demanda. Una unidad vendida dispara la señal hacia atrás en el proceso productivo hasta llegar a los proveedores, minimizando inventarios."
+  },
+  {
+    ch: 7,
+    q: "Frederick Winslow Taylor contribuyó a la administración de operaciones principalmente con:",
+    opts: [
+      "La creación de la línea de ensamble en fábricas de automóviles",
+      "El descubrimiento del efecto de factores sociales y psicológicos en el rendimiento",
+      "La fijación de métodos y tiempos estándares, selección de trabajadores y división de planeamiento y ejecución",
+      "El desarrollo de la teoría de colas y la programación lineal"
+    ],
+    ans: 2,
+    fb: "Taylor estableció estándares de trabajo, propuso seleccionar y entrenar a los trabajadores, y separó el planeamiento de la ejecución. Es el padre de la administración científica del trabajo."
+  },
+  {
+    ch: 7,
+    q: "Los procesos productivos CONTINUOS se caracterizan por:",
+    opts: [
+      "Producir productos únicos y específicos adaptados a cada cliente",
+      "Utilizar maquinaria versátil que puede aplicarse a distintos productos",
+      "Fabricar productos estandarizados en serie para conformar inventarios, con maquinaria especializada",
+      "Requerir configuración especial para cada lote de producción"
+    ],
+    ans: 2,
+    fb: "Los procesos continuos fabrican repetitivamente los mismos productos estandarizados, usando maquinaria especializada y con bajos costos de preparación. Ej: refinería de petróleo, fábrica de cemento."
+  },
+  {
+    ch: 7,
+    q: "La sub función de 'Ingeniería Industrial' dentro del área de operaciones se ocupa de:",
+    opts: [
+      "Diseñar técnicamente los productos y definir sus especificaciones",
+      "Seleccionar la tecnología del proceso y mejorarla permanentemente",
+      "Optimizar el uso de recursos mediante métodos de producción, estudios de tiempos y movimientos, y diseño del layout",
+      "Comprar, recibir y almacenar las materias primas"
+    ],
+    ans: 2,
+    fb: "Ingeniería Industrial busca la eficiencia productiva: define métodos de trabajo, realiza estudios de tiempos y movimientos, diseña el layout de la planta y estudia la productividad."
+  },
+  {
+    ch: 7,
+    q: "La 'Administración por Calidad Total' (TQM) consiste en:",
+    opts: [
+      "Controlar la calidad solo en el producto terminado antes del despacho",
+      "Aplicar una filosofía gerencial en toda la organización para sobresalir en los atributos valorados por los clientes",
+      "Tercerizar el control de calidad a una empresa especializada",
+      "Reducir el número de atributos del producto para simplificar la producción"
+    ],
+    ans: 1,
+    fb: "El TQM es una filosofía global que impregna toda la organización con la mejora continua, buscando que el cliente perciba los atributos del producto como superiores a los de la competencia."
+  },
+  {
+    ch: 7,
+    q: "Henry Ford realizó una contribución fundamental a la producción al:",
+    opts: [
+      "Desarrollar el sistema de bonificaciones por tareas completadas",
+      "Aplicar la línea de montaje con cintas transportadoras, reduciendo el tiempo de fabricación del Ford T de 12 horas a 1,5 horas",
+      "Introducir los movimientos básicos llamados 'therbligs' en el análisis del trabajo",
+      "Demostrar que la iluminación no influye en la productividad de los trabajadores"
+    ],
+    ans: 1,
+    fb: "Ford implementó la línea de ensamble con transportadoras, logrando la producción en serie y reduciendo drásticamente los tiempos de fabricación. Fue un hito en la producción industrial."
+  },
+  {
+    ch: 7,
+    q: "La 'reingeniería de procesos' consiste en:",
+    opts: [
+      "Contratar más personal para aumentar la producción",
+      "El rediseño radical de procesos de trabajo, eliminando etapas que no agregan valor e incorporando las necesarias",
+      "Copiar los procesos de la empresa líder del sector",
+      "Reducir el presupuesto de operaciones para mejorar la rentabilidad"
+    ],
+    ans: 1,
+    fb: "La reingeniería implica analizar los procesos vigentes, rediseñarlos eliminando lo que no agrega valor y añadiendo lo que falta para cumplir los objetivos, y luego implementar el nuevo diseño."
+  },
+  {
+    ch: 7,
+    q: "¿Cómo se vincula el área de mercadotecnia con el área de operaciones?",
+    opts: [
+      "No existe vinculación, ya que son áreas completamente independientes",
+      "Mercadotecnia le provee a Operaciones predicciones de ventas, órdenes de pedido, información sobre tendencias y quejas de clientes",
+      "Operaciones le dicta a Mercadotecnia qué productos debe vender",
+      "La única vinculación es a través del área de Recursos Humanos"
+    ],
+    ans: 1,
+    fb: "Mercadotecnia provee a Operaciones: predicciones de ventas (para programar producción), órdenes de venta, nuevas tendencias del mercado y retroalimentación de clientes sobre productos."
+  }
+];
+
+let answered = {};
+let correct = 0;
+
+function buildExam() {
+  const main = document.getElementById('mainContent');
+  main.innerHTML = '';
+  const chapters = [4,5,6,7];
+  const chTitles = {
+    4: "Capítulo 4: La Organización del Siglo XXI: Cultura, Innovación y Agilidad",
+    5: "Capítulo 5: La Empresa en Acción: Estructura, Función y Adaptación Digital",
+    6: "Capítulo 6: Área Funcional de Mercadotecnia",
+    7: "Capítulo 7: Área de Administración de Operaciones"
+  };
+
+  chapters.forEach(ch => {
+    const block = document.createElement('div');
+    block.className = 'chapter-block';
+    block.id = 'ch' + ch;
+
+    const title = document.createElement('div');
+    title.className = 'chapter-title';
+    title.setAttribute('data-ch', ch);
+    title.innerHTML = `<span>Capítulo ${ch}</span>${chTitles[ch]}`;
+    block.appendChild(title);
+
+    const chQs = questions.filter(q => q.ch === ch);
+    chQs.forEach((qData, i) => {
+      const globalIdx = questions.indexOf(qData);
+      block.appendChild(buildCard(qData, globalIdx, i + 1));
+    });
+
+    main.appendChild(block);
+  });
+
+  main.insertAdjacentHTML('beforeend', '<button class="reset-btn" onclick="resetExam()">↺ Reiniciar simulacro</button>');
+}
+
+function buildCard(qData, idx, num) {
+  const card = document.createElement('div');
+  card.className = 'question-card';
+  card.id = 'card-' + idx;
+
+  const letters = ['a', 'b', 'c', 'd'];
+  const opts = qData.opts.map((o, i) => `
+    <li>
+      <button class="option-btn" id="opt-${idx}-${i}" onclick="selectAnswer(${idx}, ${i})">
+        <span class="option-letter">${letters[i]})</span>
+        <span>${o}</span>
+      </button>
+    </li>
+  `).join('');
+
+  card.innerHTML = `
+    <div class="question-header">
+      <span class="q-num">${num}.</span>
+      <span class="q-text">${qData.q}</span>
+    </div>
+    <ul class="options">${opts}</ul>
+    <div id="fb-${idx}" class="feedback" style="display:none"></div>
+  `;
+
+  return card;
+}
+
+function selectAnswer(idx, chosen) {
+  if (answered[idx] !== undefined) return;
+  answered[idx] = chosen;
+  const qData = questions[idx];
+  const isCorrect = chosen === qData.ans;
+
+  if (isCorrect) correct++;
+
+  // Style options
+  const letters = ['a','b','c','d'];
+  qData.opts.forEach((_, i) => {
+    const btn = document.getElementById(`opt-${idx}-${i}`);
+    btn.disabled = true;
+    if (i === chosen && isCorrect) btn.classList.add('correct');
+    else if (i === chosen && !isCorrect) btn.classList.add('wrong');
+    else if (i === qData.ans && !isCorrect) btn.classList.add('reveal-correct');
+  });
+
+  const card = document.getElementById('card-' + idx);
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  const fb = document.getElementById('fb-' + idx);
+  fb.textContent = (isCorrect ? '✓ Correcto. ' : '✗ Incorrecto. ') + qData.fb;
+  fb.className = 'feedback ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+  fb.style.display = 'block';
+
+  updateScore();
+}
+
+function updateScore() {
+  const total = Object.keys(answered).length;
+  document.getElementById('scoreValue').textContent = `${correct}/${total}`;
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  document.getElementById('scoreDetail').textContent = `${pct}% de aciertos`;
+  document.getElementById('progressBar').style.width = (total / questions.length * 100) + '%';
+  document.getElementById('progressLabel').textContent = `${total} / ${questions.length} respondidas`;
+}
+
+function scrollTo(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetExam() {
+  answered = {};
+  correct = 0;
+  updateScore();
+  buildExam();
+}
+
+buildExam();
+</script>
+</body>
+</html>
